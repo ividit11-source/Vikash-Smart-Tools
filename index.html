@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tools Hub - Professional File Processing Tools</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU21hcnQgVG9vbHMgSHViIiwic2hvcnRfbmFtZSI6IlNtYXJ0VG9vbHMiLCJkZXNjcmlwdGlvbiI6IlByb2Zlc3Npb25hbCBmaWxlIHByb2Nlc3NpbmcgdG9vbHMiLCJzdGFydF91cmwiOiIvIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZmZmZiIsInRoZW1lX2NvbG9yIjoiIzMzNzNkYyIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSGRwWkhSb1BTSnlOakFpSUdobGFXZG9kRDBpTmpZd0lqNEJQSFZrUXlBaWFYUWdhSFJ3Y0M0dkxqSmpiZzVKUm1sdFJUaEJVVk5DVUdoRWN6aDJMelZHZFhvNE4wWmllRVJPWWxCamRHUmhUa1pqYmpWY3dkakZUWjZqV1gvNE1hbFZiSWVqWnc9PSIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dfQ==">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            min-height: 100vh;
+            background-color: #ffffff;
+        }
+        
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: scale(1.02);
+        }
+        
+        .btn-secondary {
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+        
+        .drag-drop-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+        
+        .drag-drop-zone.dragover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sortable-item {
+            cursor: grab;
+        }
+        
+        .sortable-item:active {
+            cursor: grabbing;
+        }
+        
+        .tool-section {
+            min-height: calc(100vh - 80px);
+            background-color: #ffffff;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4">
+            <div class="flex items-center justify-between max-w-7xl mx-auto">
+                <div class="flex items-center space-x-3">
+                    <button id="backBtn" class="btn-secondary hidden">
+                        <i class="fas fa-arrow-left mr-2"></i>Back
+                    </button>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tools text-2xl text-blue-600"></i>
+                        <h1 class="text-2xl font-bold text-gray-900">Smart Tools Hub</h1>
+                    </div>
+                </div>
+                <button id="installBtn" class="btn-primary hidden">
+                    <i class="fas fa-download mr-2"></i>Install App
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <!-- Home Dashboard -->
+            <div id="home" class="tool-section">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Professional File Processing Tools</h2>
+                    <p class="text-xl text-gray-600">All processing happens locally on your device - your files never leave your computer</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card p-8 text-center cursor-pointer" onclick="showTool('compressor')">
+                        <i class="fas fa-compress-alt text-4xl text-blue-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Image Compressor</h3>
+                        <p class="text-gray-600">Reduce image file sizes while maintaining quality</p>
+                    </div>
+                    
+                    <div class="card p-8 text-center cursor-pointer" onclick="showTool('pdf-converter')">
+                        <i class="fas fa-file-pdf text-4xl text-red-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Image to PDF</h3>
+                        <p class="text-gray-600">Convert multiple images into a single PDF document</p>
+                    </div>
+                    
+                    <div class="card p-8 text-center cursor-pointer" onclick="showTool('size-converter')">
+                        <i class="fas fa-exchange-alt text-4xl text-green-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">File Size Converter</h3>
+                        <p class="text-gray-600">Convert between bytes, KB, MB, and GB instantly</p>
+                    </div>
+                    
+                    <div class="card p-8 text-center cursor-pointer" onclick="showTool('image-size')">
+                        <i class="fas fa-ruler-combined text-4xl text-purple-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Image Size Calculator</h3>
+                        <p class="text-gray-600">Calculate image file sizes from dimensions and format</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Compressor -->
+            <div id="compressor" class="tool-section hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Image Compressor</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="drag-drop-zone" id="compressorDropZone">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Drop images here</h3>
+                            <p class="text-gray-500 mb-4">or click to select files</p>
+                            <input type="file" id="compressorInput" multiple accept="image/*" class="hidden">
+                            <button class="btn-primary" onclick="document.getElementById('compressorInput').click()">
+                                Select Images
+                            </button>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-4">Compression Settings</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Quality: <span id="qualityValue">85</span>%</label>
+                                    <input type="range" id="qualitySlider" min="10" max="100" value="85" class="w-full">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Output Format</label>
+                                    <select id="outputFormat" class="w-full p-2 border border-gray-300 rounded-lg">
+                                        <option value="jpeg">JPEG</option>
+                                        <option value="webp">WebP</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Max Width (px)</label>
+                                    <input type="number" id="maxWidth" placeholder="Leave empty for no limit" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Max Height (px)</label>
+                                    <input type="number" id="maxHeight" placeholder="Leave empty for no limit" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="keepExif" class="mr-2">
+                                        Keep EXIF data
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-lg font-semibold text-gray-900">Processing Queue</h4>
+                                <div class="space-x-2">
+                                    <button id="compressAll" class="btn-primary" disabled>Compress All</button>
+                                    <button id="downloadAllCompressed" class="btn-secondary" disabled>Download All</button>
+                                </div>
+                            </div>
+                            <div id="compressionQueue" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Converter -->
+            <div id="pdf-converter" class="tool-section hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Image to PDF Converter</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="drag-drop-zone" id="pdfDropZone">
+                            <i class="fas fa-images text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Drop images here</h3>
+                            <p class="text-gray-500 mb-4">or click to select files</p>
+                            <input type="file" id="pdfInput" multiple accept="image/*" class="hidden">
+                            <button class="btn-primary" onclick="document.getElementById('pdfInput').click()">
+                                Select Images
+                            </button>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-4">PDF Settings</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Page Size</label>
+                                    <select id="pageSize" class="w-full p-2 border border-gray-300 rounded-lg">
+                                        <option value="a4">A4</option>
+                                        <option value="letter">Letter</option>
+                                        <option value="a3">A3</option>
+                                        <option value="a5">A5</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Orientation</label>
+                                    <select id="orientation" class="w-full p-2 border border-gray-300 rounded-lg">
+                                        <option value="portrait">Portrait</option>
+                                        <option value="landscape">Landscape</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Margins (mm)</label>
+                                    <input type="number" id="margins" value="10" min="0" max="50" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="centerImages" checked class="mr-2">
+                                    <label class="text-sm text-gray-700">Center images on page</label>
+                                </div>
+                                
+                                <button id="generatePdf" class="btn-primary w-full" disabled>
+                                    <i class="fas fa-file-pdf mr-2"></i>Generate PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="card p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-4">Image Gallery</h4>
+                            <p class="text-sm text-gray-600 mb-4">Drag images to reorder them</p>
+                            <div id="imageGallery" class="grid grid-cols-2 gap-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Size Converter -->
+            <div id="size-converter" class="tool-section hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">File Size Converter</h2>
+                
+                <div class="max-w-2xl mx-auto">
+                    <div class="card p-8">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-lg font-medium text-gray-700 mb-3">Enter file size:</label>
+                                <div class="flex space-x-3">
+                                    <input type="number" id="sizeInput" placeholder="Enter size" class="flex-1 p-3 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <select id="sizeUnit" class="p-3 border border-gray-300 rounded-lg">
+                                        <option value="bytes">Bytes</option>
+                                        <option value="kb">KB</option>
+                                        <option value="mb" selected>MB</option>
+                                        <option value="gb">GB</option>
+                                        <option value="tb">TB</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div id="conversionResults" class="space-y-3">
+                                <!-- Results will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Size Calculator -->
+            <div id="image-size" class="tool-section hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Image Size Calculator</h2>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="card p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-6">Calculate Image Size</h4>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Width (pixels)</label>
+                                        <input type="number" id="imageWidth" placeholder="1920" class="w-full p-3 border border-gray-300 rounded-lg">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Height (pixels)</label>
+                                        <input type="number" id="imageHeight" placeholder="1080" class="w-full p-3 border border-gray-300 rounded-lg">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Color Depth</label>
+                                    <select id="colorDepth" class="w-full p-3 border border-gray-300 rounded-lg">
+                                        <option value="24">24-bit (RGB)</option>
+                                        <option value="32">32-bit (RGBA)</option>
+                                        <option value="8">8-bit (Grayscale)</option>
+                                        <option value="1">1-bit (Monochrome)</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Image Format</label>
+                                    <select id="imageFormat" class="w-full p-3 border border-gray-300 rounded-lg">
+                                        <option value="uncompressed">Uncompressed (RAW)</option>
+                                        <option value="jpeg-high">JPEG (High Quality ~90%)</option>
+                                        <option value="jpeg-medium">JPEG (Medium Quality ~75%)</option>
+                                        <option value="jpeg-low">JPEG (Low Quality ~50%)</option>
+                                        <option value="png">PNG (Lossless)</option>
+                                        <option value="webp">WebP (High Quality)</option>
+                                    </select>
+                                </div>
+                                
+                                <button onclick="calculateImageSize()" class="btn-primary w-full">
+                                    <i class="fas fa-calculator mr-2"></i>Calculate Size
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-6">Results</h4>
+                            <div id="imageSizeResults" class="space-y-4">
+                                <div class="text-center text-gray-500 py-8">
+                                    <i class="fas fa-calculator text-4xl mb-4"></i>
+                                    <p>Enter image dimensions to calculate file size</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Upload and Analyze Section -->
+                    <div class="mt-8 card p-6">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-6">Analyze Existing Image</h4>
+                        <div class="drag-drop-zone" id="imageSizeDropZone">
+                            <i class="fas fa-upload text-4xl text-gray-400 mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Drop an image here</h3>
+                            <p class="text-gray-500 mb-4">to analyze its dimensions and file size</p>
+                            <input type="file" id="imageSizeInput" accept="image/*" class="hidden">
+                            <button class="btn-primary" onclick="document.getElementById('imageSizeInput').click()">
+                                Select Image
+                            </button>
+                        </div>
+                        <div id="imageAnalysisResults" class="mt-6 hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Global state
+        let currentTool = 'home';
+        let deferredPrompt;
+        let compressionQueue = [];
+        let pdfImages = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            registerServiceWorker();
+        });
+
+        function initializeApp() {
+            // Setup drag and drop for all zones
+            setupDragDrop('compressorDropZone', handleCompressorFiles);
+            setupDragDrop('pdfDropZone', handlePdfFiles);
+            setupDragDrop('imageSizeDropZone', handleImageSizeFile);
+            
+            // Setup file inputs
+            document.getElementById('compressorInput').addEventListener('change', function(e) {
+                handleCompressorFiles(Array.from(e.target.files));
+            });
+            
+            document.getElementById('pdfInput').addEventListener('change', function(e) {
+                handlePdfFiles(Array.from(e.target.files));
+            });
+            
+            document.getElementById('imageSizeInput').addEventListener('change', function(e) {
+                if (e.target.files[0]) {
+                    handleImageSizeFile([e.target.files[0]]);
+                }
+            });
+            
+            // Setup size converter
+            setupSizeConverter();
+        }
+
+        function setupEventListeners() {
+            // Back button
+            document.getElementById('backBtn').addEventListener('click', () => showTool('home'));
+            
+            // Quality slider
+            document.getElementById('qualitySlider').addEventListener('input', function() {
+                document.getElementById('qualityValue').textContent = this.value;
+            });
+            
+            // Compression buttons
+            document.getElementById('compressAll').addEventListener('click', compressAllImages);
+            document.getElementById('downloadAllCompressed').addEventListener('click', downloadAllCompressed);
+            
+            // PDF generation
+            document.getElementById('generatePdf').addEventListener('click', generatePdf);
+            
+            // PWA install
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBtn').classList.remove('hidden');
+            });
+            
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    document.getElementById('installBtn').classList.add('hidden');
+                }
+            });
+        }
+
+        function setupDragDrop(zoneId, handler) {
+            const zone = document.getElementById(zoneId);
+            
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            
+            zone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+            });
+            
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+                if (files.length > 0) {
+                    handler(files);
+                }
+            });
+        }
+
+        function showTool(toolName) {
+            // Hide all tools
+            document.querySelectorAll('.tool-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected tool
+            document.getElementById(toolName).classList.remove('hidden');
+            document.getElementById(toolName).classList.add('fade-in');
+            
+            // Update navigation
+            currentTool = toolName;
+            const backBtn = document.getElementById('backBtn');
+            if (toolName === 'home') {
+                backBtn.classList.add('hidden');
+            } else {
+                backBtn.classList.remove('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type === 'error' ? 'bg-red-500' : 'bg-green-500'}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Image Compressor Functions
+        function handleCompressorFiles(files) {
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const id = Date.now() + Math.random();
+                    const item = {
+                        id: id,
+                        file: file,
+                        originalSize: file.size,
+                        compressed: false,
+                        compressedFile: null
+                    };
+                    compressionQueue.push(item);
+                    addToCompressionQueue(item);
+                }
+            });
+            
+            updateCompressionButtons();
+        }
+
+        function addToCompressionQueue(item) {
+            const queue = document.getElementById('compressionQueue');
+            const div = document.createElement('div');
+            div.className = 'border border-gray-200 rounded-lg p-4';
+            div.id = `item-${item.id}`;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                div.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <img src="${e.target.result}" alt="Preview" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1">
+                            <h5 class="font-medium text-gray-900">${item.file.name}</h5>
+                            <p class="text-sm text-gray-500">Original: ${formatFileSize(item.originalSize)}</p>
+                            <div class="progress-bar mt-2 hidden" id="progress-${item.id}">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="compressImage(${item.id})" class="btn-primary text-sm">
+                                Compress
+                            </button>
+                            <button onclick="removeFromQueue(${item.id})" class="btn-secondary text-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(item.file);
+            
+            queue.appendChild(div);
+        }
+
+        async function compressImage(itemId) {
+            const item = compressionQueue.find(i => i.id === itemId);
+            if (!item) return;
+            
+            const progressBar = document.getElementById(`progress-${itemId}`);
+            progressBar.classList.remove('hidden');
+            
+            try {
+                const quality = parseInt(document.getElementById('qualitySlider').value) / 100;
+                const format = document.getElementById('outputFormat').value;
+                const maxWidth = parseInt(document.getElementById('maxWidth').value) || null;
+                const maxHeight = parseInt(document.getElementById('maxHeight').value) || null;
+                
+                const compressedFile = await compressImageFile(item.file, quality, format, maxWidth, maxHeight);
+                
+                item.compressed = true;
+                item.compressedFile = compressedFile;
+                
+                // Update UI
+                const itemDiv = document.getElementById(`item-${itemId}`);
+                const savings = ((item.originalSize - compressedFile.size) / item.originalSize * 100).toFixed(1);
+                
+                itemDiv.querySelector('.flex-1').innerHTML = `
+                    <h5 class="font-medium text-gray-900">${item.file.name}</h5>
+                    <p class="text-sm text-gray-500">Original: ${formatFileSize(item.originalSize)}</p>
+                    <p class="text-sm text-green-600">Compressed: ${formatFileSize(compressedFile.size)} (${savings}% saved)</p>
+                `;
+                
+                itemDiv.querySelector('.flex:last-child').innerHTML = `
+                    <button onclick="downloadCompressed(${itemId})" class="btn-primary text-sm">
+                        <i class="fas fa-download mr-1"></i>Download
+                    </button>
+                    <button onclick="removeFromQueue(${itemId})" class="btn-secondary text-sm">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                progressBar.classList.add('hidden');
+                updateCompressionButtons();
+                showToast('Image compressed successfully!');
+                
+            } catch (error) {
+                console.error('Compression failed:', error);
+                showToast('Compression failed. Please try again.', 'error');
+                progressBar.classList.add('hidden');
+            }
+        }
+
+        function compressImageFile(file, quality, format, maxWidth, maxHeight) {
+            return new Promise((resolve, reject) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = function() {
+                    let { width, height } = img;
+                    
+                    // Resize if max dimensions are set
+                    if (maxWidth && width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                    if (maxHeight && height > maxHeight) {
+                        width = (width * maxHeight) / height;
+                        height = maxHeight;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const mimeType = format === 'webp' ? 'image/webp' : 'image/jpeg';
+                    
+                    canvas.toBlob((blob) => {
+                        if (blob) {
+                            const compressedFile = new File([blob], file.name, {
+                                type: mimeType,
+                                lastModified: Date.now()
+                            });
+                            resolve(compressedFile);
+                        } else {
+                            reject(new Error('Compression failed'));
+                        }
+                    }, mimeType, quality);
+                };
+                
+                img.onerror = () => reject(new Error('Failed to load image'));
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        function compressAllImages() {
+            compressionQueue.forEach(item => {
+                if (!item.compressed) {
+                    compressImage(item.id);
+                }
+            });
+        }
+
+        function downloadCompressed(itemId) {
+            const item = compressionQueue.find(i => i.id === itemId);
+            if (item && item.compressedFile) {
+                downloadFile(item.compressedFile, `compressed_${item.file.name}`);
+            }
+        }
+
+        function downloadAllCompressed() {
+            const compressedItems = compressionQueue.filter(item => item.compressed && item.compressedFile);
+            if (compressedItems.length === 0) return;
+            
+            // For simplicity, download each file individually
+            // In a real app, you might want to create a ZIP file
+            compressedItems.forEach(item => {
+                downloadFile(item.compressedFile, `compressed_${item.file.name}`);
+            });
+            
+            showToast(`Downloaded ${compressedItems.length} compressed images!`);
+        }
+
+        function removeFromQueue(itemId) {
+            const index = compressionQueue.findIndex(i => i.id === itemId);
+            if (index > -1) {
+                compressionQueue.splice(index, 1);
+                document.getElementById(`item-${itemId}`).remove();
+                updateCompressionButtons();
+            }
+        }
+
+        function updateCompressionButtons() {
+            const compressAllBtn = document.getElementById('compressAll');
+            const downloadAllBtn = document.getElementById('downloadAllCompressed');
+            
+            compressAllBtn.disabled = compressionQueue.length === 0;
+            downloadAllBtn.disabled = !compressionQueue.some(item => item.compressed);
+        }
+
+        // PDF Converter Functions
+        function handlePdfFiles(files) {
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const id = Date.now() + Math.random();
+                    pdfImages.push({
+                        id: id,
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                }
+            });
+            
+            updateImageGallery();
+            updatePdfButton();
+        }
+
+        function updateImageGallery() {
+            const gallery = document.getElementById('imageGallery');
+            gallery.innerHTML = '';
+            
+            pdfImages.forEach((image, index) => {
+                const div = document.createElement('div');
+                div.className = 'relative border border-gray-200 rounded-lg overflow-hidden sortable-item';
+                div.draggable = true;
+                div.dataset.index = index;
+                
+                div.innerHTML = `
+                    <img src="${image.url}" alt="Image ${index + 1}" class="w-full h-32 object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all flex items-center justify-center">
+                        <button onclick="removeFromPdfQueue(${index})" class="text-white opacity-0 hover:opacity-100 transition-opacity">
+                            <i class="fas fa-trash text-lg"></i>
+                        </button>
+                    </div>
+                    <div class="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded">
+                        ${index + 1}
+                    </div>
+                `;
+                
+                // Add drag and drop reordering
+                div.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', index);
+                });
+                
+                div.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                });
+                
+                div.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                    const toIndex = parseInt(this.dataset.index);
+                    
+                    if (fromIndex !== toIndex) {
+                        const item = pdfImages.splice(fromIndex, 1)[0];
+                        pdfImages.splice(toIndex, 0, item);
+                        updateImageGallery();
+                    }
+                });
+                
+                gallery.appendChild(div);
+            });
+        }
+
+        function removeFromPdfQueue(index) {
+            URL.revokeObjectURL(pdfImages[index].url);
+            pdfImages.splice(index, 1);
+            updateImageGallery();
+            updatePdfButton();
+        }
+
+        function updatePdfButton() {
+            document.getElementById('generatePdf').disabled = pdfImages.length === 0;
+        }
+
+        async function generatePdf() {
+            if (pdfImages.length === 0) return;
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                
+                const pageSize = document.getElementById('pageSize').value;
+                const orientation = document.getElementById('orientation').value;
+                const margins = parseInt(document.getElementById('margins').value);
+                const centerImages = document.getElementById('centerImages').checked;
+                
+                const pdf = new jsPDF({
+                    orientation: orientation,
+                    unit: 'mm',
+                    format: pageSize
+                });
+                
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const contentWidth = pageWidth - (margins * 2);
+                const contentHeight = pageHeight - (margins * 2);
+                
+                for (let i = 0; i < pdfImages.length; i++) {
+                    if (i > 0) {
+                        pdf.addPage();
+                    }
+                    
+                    const img = new Image();
+                    await new Promise((resolve) => {
+                        img.onload = resolve;
+                        img.src = pdfImages[i].url;
+                    });
+                    
+                    const imgAspect = img.width / img.height;
+                    const contentAspect = contentWidth / contentHeight;
+                    
+                    let imgWidth, imgHeight;
+                    
+                    if (imgAspect > contentAspect) {
+                        imgWidth = contentWidth;
+                        imgHeight = contentWidth / imgAspect;
+                    } else {
+                        imgHeight = contentHeight;
+                        imgWidth = contentHeight * imgAspect;
+                    }
+                    
+                    let x = margins;
+                    let y = margins;
+                    
+                    if (centerImages) {
+                        x = (pageWidth - imgWidth) / 2;
+                        y = (pageHeight - imgHeight) / 2;
+                    }
+                    
+                    pdf.addImage(img, 'JPEG', x, y, imgWidth, imgHeight);
+                }
+                
+                const filename = `images-to-pdf-${Date.now()}.pdf`;
+                pdf.save(filename);
+                
+                showToast(`PDF generated with ${pdfImages.length} pages!`);
+                
+            } catch (error) {
+                console.error('PDF generation failed:', error);
+                showToast('PDF generation failed. Please try again.', 'error');
+            }
+        }
+
+        // Size Converter Functions
+        function setupSizeConverter() {
+            const input = document.getElementById('sizeInput');
+            const unit = document.getElementById('sizeUnit');
+            
+            function updateConversions() {
+                const value = parseFloat(input.value);
+                if (isNaN(value) || value < 0) {
+                    document.getElementById('conversionResults').innerHTML = '';
+                    return;
+                }
+                
+                const bytes = convertToBytes(value, unit.value);
+                displayConversions(bytes);
+            }
+            
+            input.addEventListener('input', updateConversions);
+            unit.addEventListener('change', updateConversions);
+            
+            // Initial calculation
+            input.value = 1;
+            updateConversions();
+        }
+
+        function convertToBytes(value, unit) {
+            const multipliers = {
+                bytes: 1,
+                kb: 1024,
+                mb: 1024 ** 2,
+                gb: 1024 ** 3,
+                tb: 1024 ** 4
+            };
+            return value * multipliers[unit];
+        }
+
+        function convertFromBytes(bytes, targetUnit) {
+            const multipliers = {
+                bytes: 1,
+                kb: 1024,
+                mb: 1024 ** 2,
+                gb: 1024 ** 3,
+                tb: 1024 ** 4
+            };
+            return bytes / multipliers[targetUnit];
+        }
+
+        function displayConversions(bytes) {
+            const results = document.getElementById('conversionResults');
+            const units = [
+                { key: 'bytes', label: 'Bytes', symbol: 'B' },
+                { key: 'kb', label: 'Kilobytes', symbol: 'KB' },
+                { key: 'mb', label: 'Megabytes', symbol: 'MB' },
+                { key: 'gb', label: 'Gigabytes', symbol: 'GB' },
+                { key: 'tb', label: 'Terabytes', symbol: 'TB' }
+            ];
+            
+            results.innerHTML = units.map(unit => {
+                const value = convertFromBytes(bytes, unit.key);
+                const displayValue = formatNumber(value);
+                
+                return `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <span class="font-medium text-gray-900">${unit.label}</span>
+                            <span class="text-gray-500 ml-2">(${unit.symbol})</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-mono text-lg text-gray-900">${displayValue}</span>
+                            <button onclick="copyToClipboard('${displayValue}')" class="btn-secondary text-sm">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return num.toExponential(2);
+            }
+            return num < 1 ? num.toFixed(6) : num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        // Image Size Calculator Functions
+        function calculateImageSize() {
+            const width = parseInt(document.getElementById('imageWidth').value);
+            const height = parseInt(document.getElementById('imageHeight').value);
+            const colorDepth = parseInt(document.getElementById('colorDepth').value);
+            const format = document.getElementById('imageFormat').value;
+            
+            if (!width || !height) {
+                showToast('Please enter both width and height', 'error');
+                return;
+            }
+            
+            const pixels = width * height;
+            const bitsPerPixel = colorDepth;
+            const uncompressedSizeBytes = (pixels * bitsPerPixel) / 8;
+            
+            let estimatedSize;
+            let compressionInfo;
+            
+            switch (format) {
+                case 'uncompressed':
+                    estimatedSize = uncompressedSizeBytes;
+                    compressionInfo = 'No compression';
+                    break;
+                case 'jpeg-high':
+                    estimatedSize = uncompressedSizeBytes * 0.1;
+                    compressionInfo = 'JPEG High Quality (~90%)';
+                    break;
+                case 'jpeg-medium':
+                    estimatedSize = uncompressedSizeBytes * 0.05;
+                    compressionInfo = 'JPEG Medium Quality (~75%)';
+                    break;
+                case 'jpeg-low':
+                    estimatedSize = uncompressedSizeBytes * 0.02;
+                    compressionInfo = 'JPEG Low Quality (~50%)';
+                    break;
+                case 'png':
+                    estimatedSize = uncompressedSizeBytes * 0.7;
+                    compressionInfo = 'PNG Lossless compression';
+                    break;
+                case 'webp':
+                    estimatedSize = uncompressedSizeBytes * 0.08;
+                    compressionInfo = 'WebP High Quality';
+                    break;
+            }
+            
+            displayImageSizeResults({
+                width,
+                height,
+                pixels,
+                colorDepth,
+                uncompressedSize: uncompressedSizeBytes,
+                estimatedSize,
+                compressionInfo,
+                format
+            });
+        }
+
+        function displayImageSizeResults(data) {
+            const results = document.getElementById('imageSizeResults');
+            
+            results.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h5 class="font-medium text-blue-900 mb-2">Dimensions</h5>
+                            <p class="text-blue-700">${data.width} × ${data.height} px</p>
+                            <p class="text-sm text-blue-600">${data.pixels.toLocaleString()} total pixels</p>
+                        </div>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h5 class="font-medium text-green-900 mb-2">Color Depth</h5>
+                            <p class="text-green-700">${data.colorDepth}-bit</p>
+                            <p class="text-sm text-green-600">${data.colorDepth === 24 ? '16.7M colors' : data.colorDepth === 32 ? '16.7M + transparency' : data.colorDepth === 8 ? '256 colors' : '2 colors'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h5 class="font-medium text-gray-900 mb-3">File Sizes</h5>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Uncompressed (RAW):</span>
+                                <span class="font-mono font-medium">${formatFileSize(data.uncompressedSize)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">${data.compressionInfo}:</span>
+                                <span class="font-mono font-medium text-blue-600">${formatFileSize(data.estimatedSize)}</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t">
+                                <span class="text-gray-600">Compression ratio:</span>
+                                <span class="font-medium text-green-600">${((1 - data.estimatedSize / data.uncompressedSize) * 100).toFixed(1)}% smaller</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <h5 class="font-medium text-yellow-900 mb-2">
+                            <i class="fas fa-info-circle mr-2"></i>Note
+                        </h5>
+                        <p class="text-sm text-yellow-800">These are estimated file sizes. Actual sizes may vary depending on image content, compression algorithms, and metadata.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleImageSizeFile(files) {
+            const file = files[0];
+            if (!file) return;
+            
+            const img = new Image();
+            img.onload = function() {
+                // Auto-fill the calculator
+                document.getElementById('imageWidth').value = img.width;
+                document.getElementById('imageHeight').value = img.height;
+                
+                // Analyze the actual file
+                analyzeImageFile(file, img.width, img.height);
+            };
+            img.src = URL.createObjectURL(file);
+        }
+
+        function analyzeImageFile(file, width, height) {
+            const results = document.getElementById('imageAnalysisResults');
+            results.classList.remove('hidden');
+            
+            const fileType = file.type.split('/')[1].toUpperCase();
+            const aspectRatio = (width / height).toFixed(2);
+            const pixels = width * height;
+            
+            results.innerHTML = `
+                <div class="card p-6">
+                    <h5 class="text-lg font-semibold text-gray-900 mb-4">Image Analysis Results</h5>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">File Name:</span>
+                                <span class="font-medium">${file.name}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">File Size:</span>
+                                <span class="font-medium text-blue-600">${formatFileSize(file.size)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Format:</span>
+                                <span class="font-medium">${fileType}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Last Modified:</span>
+                                <span class="font-medium">${new Date(file.lastModified).toLocaleDateString()}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Dimensions:</span>
+                                <span class="font-medium">${width} × ${height} px</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Pixels:</span>
+                                <span class="font-medium">${pixels.toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Aspect Ratio:</span>
+                                <span class="font-medium">${aspectRatio}:1</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Megapixels:</span>
+                                <span class="font-medium">${(pixels / 1000000).toFixed(1)} MP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Utility Functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!');
+            }).catch(() => {
+                showToast('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        // Service Worker Registration
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'smart-tools-hub-v1';
+                    const urlsToCache = [
+                        '/',
+                        'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
+                        'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css',
+                        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+                    ];
+
+                    self.addEventListener('install', function(event) {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(function(cache) {
+                                    return cache.addAll(urlsToCache);
+                                })
+                        );
+                    });
+
+                    self.addEventListener('fetch', function(event) {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(function(response) {
+                                    if (response) {
+                                        return response;
+                                    }
+                                    return fetch(event.request);
+                                })
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl).then(function(registration) {
+                    console.log('ServiceWorker registration successful');
+                }).catch(function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
